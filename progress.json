@@ -1,0 +1,254 @@
+[
+    {
+        "id": "1.1",
+        "phase": 1,
+        "title": "Core Mechanics Development",
+        "desc": "Setting up basic VR grab mechanics, hand colliders, and throwing physics.",
+        "status": "completed"
+    },
+    {
+        "id": "1.2",
+        "phase": 1,
+        "title": "VR Locomotion & Comfort Configurations",
+        "desc": "Implementing comfortable teleportation controls and field-of-view comfort screens.",
+        "status": "completed"
+    },
+    {
+        "id": "1.3",
+        "phase": 1,
+        "title": "Trash Disposal Systems",
+        "desc": "Creating trash bins and bag systems that process, delete, and score thrown clutter.",
+        "status": "completed"
+    },
+    {
+        "id": "1.4",
+        "phase": 1,
+        "title": "First Playable Room (Bedroom)",
+        "desc": "Assembling a small greybox bedroom to test interactive item scaling in VR.",
+        "status": "completed"
+    },
+    {
+        "id": "1.5",
+        "phase": 1,
+        "title": "Player Equipment Belt Sockets",
+        "desc": "Rigging a virtual utility belt to store player sponges, rollers, and tool assets.",
+        "status": "completed"
+    },
+    {
+        "id": "1.6",
+        "phase": 1,
+        "title": "Interactive Menu Tablet",
+        "desc": "Creating an elegant wearable computer wrist-watch showing current progress.",
+        "status": "completed"
+    },
+    {
+        "id": "2.1",
+        "phase": 2,
+        "title": "Item Organization & Clutter Sorting Logic",
+        "desc": "Classifying items (Trash, Valuables, Organize, Repair) and snapping items to ghost guide shelves.",
+        "status": "completed"
+    },
+    {
+        "id": "2.2",
+        "phase": 2,
+        "title": "Wall Cleaning & Sponge Scrubbing System",
+        "desc": "Enabling point-and-click laser cleaning and physical sponge wipes to erase stains in real-time.",
+        "status": "completed"
+    },
+    {
+        "id": "2.3",
+        "phase": 2,
+        "title": "Structural Repair Systems (Hammer tool)",
+        "desc": "Developing mechanics to repair broken chairs and furniture by hammering them with realistic physics.",
+        "status": "completed"
+    },
+    {
+        "id": "2.4",
+        "phase": 2,
+        "title": "Wall Painting Mechanics",
+        "desc": "Implementing paint buckets and rollers that absorb colors and lerp wall panels dynamically.",
+        "status": "completed"
+    },
+    {
+        "id": "2.5",
+        "phase": 2,
+        "title": "Furnishing & Decoration Catalogs",
+        "desc": "Creating placement holograms and a tablet UI to purchase and position sofas, lamps, and plants.",
+        "status": "completed"
+    },
+    {
+        "id": "2.6",
+        "phase": 2,
+        "title": "Interactive Level 1 Construction",
+        "desc": "Building a realistic 4-room suburban house layout (Kitchen, Living Room, Bedroom, Bathroom).",
+        "status": "completed"
+    },
+    {
+        "id": "2.7",
+        "phase": 2,
+        "title": "Progression, Save System & Interactive Shop",
+        "desc": "Implementing JSON profile persistence, cash rewards, and an office laptop menu for tool upgrades.",
+        "status": "active"
+    },
+    {
+        "id": "3.1",
+        "phase": 3,
+        "title": "Soap Bubble Cleaning Particles",
+        "desc": "CLIENT FEEDBACK: Emit soap-bubble particle bursts from the sponge while scrubbing walls for immersive cleaning feedback.",
+        "status": "pending"
+    },
+    {
+        "id": "3.2",
+        "phase": 3,
+        "title": "Fully Cleanable & Wallpapered Walls",
+        "desc": "CLIENT FEEDBACK: Make walls visibly cleanable with the sponge (removable grime/dirt layer) and paintable/wallpapered so progress is visible.",
+        "status": "pending"
+    },
+    {
+        "id": "3.3",
+        "phase": 3,
+        "title": "Polished Floor State",
+        "desc": "CLIENT FEEDBACK: Switch floor material to a clean/polished look once all trash and debris are removed from a room.",
+        "status": "pending"
+    },
+    {
+        "id": "3.4",
+        "phase": 3,
+        "title": "Larger Trash & Cardboard Clutter",
+        "desc": "CLIENT FEEDBACK: Scatter larger trash props and dirty cardboard boxes/clutter throughout rooms for a realistic hoarder environment.",
+        "status": "pending"
+    },
+    {
+        "id": "3.5",
+        "phase": 3,
+        "title": "Finished-Room Showcase",
+        "desc": "CLIENT FEEDBACK: Build rooms with complete walls, decor, and furnishings so the cleaned/finished state is clearly visualized.",
+        "status": "pending"
+    },
+    {
+        "id": "3.6",
+        "phase": 3,
+        "title": "Scurrying Rats (Ambient Life)",
+        "desc": "CLIENT FEEDBACK: Add small rats that occasionally run across the floor while the player is cleaning.",
+        "status": "pending"
+    },
+    {
+        "id": "3.7",
+        "phase": 3,
+        "title": "Scatter Bugs & Bug Spray Tool",
+        "desc": "CLIENT FEEDBACK: Bugs that scatter when trash is removed, plus a Bug Spray tool so players can eliminate them.",
+        "status": "pending"
+    },
+    {
+        "id": "3.8",
+        "phase": 3,
+        "title": "Toolbelt (Sponge, Hammer, Bug Spray) + Repair Box",
+        "desc": "CLIENT FEEDBACK: Player toolbelt holds Sponge, Hammer, and Bug Spray; after a room is clean a 'Repair Box' option appears for furniture repair & customization.",
+        "status": "pending"
+    },
+    {
+        "id": "3.9",
+        "phase": 3,
+        "title": "Furniture Customization After Repair",
+        "desc": "CLIENT FEEDBACK: After hammer repair, let players customize items - Bedroom blankets/pillows, Living sofa/chairs/coffee table, Dining table/chairs/cabinets.",
+        "status": "pending"
+    },
+    {
+        "id": "3.10",
+        "phase": 3,
+        "title": "Room Design Phase (3 Style Options)",
+        "desc": "CLIENT FEEDBACK: After a room is fully cleaned, enter a decorating phase offering 3 style options for wall color/wallpaper, flooring, and furniture colors/finishes.",
+        "status": "pending"
+    },
+    {
+        "id": "3.11",
+        "phase": 3,
+        "title": "FIX: Trash Bag Stuck on Player Head",
+        "desc": "CLIENT BUG: The large trash bag attaches to the character's head on game entry, making it hard to remove. Detach/fix spawn parenting.",
+        "status": "pending"
+    },
+    {
+        "id": "3.12",
+        "phase": 3,
+        "title": "Level 2 Assembly (Medium 2-Story House)",
+        "desc": "Building a suburban house featuring multiple floors and advanced large clutter.",
+        "status": "pending"
+    },
+    {
+        "id": "3.13",
+        "phase": 3,
+        "title": "Level 3 Assembly (Large Hoarder Estate)",
+        "desc": "Assembling a severely neglected estate with complex hazardous materials to clear.",
+        "status": "pending"
+    },
+    {
+        "id": "3.14",
+        "phase": 3,
+        "title": "Multiplayer Co-Op Core Mechanics",
+        "desc": "Enabling multiplayer rooms where developers/players clean homes in co-op.",
+        "status": "pending"
+    },
+    {
+        "id": "3.15",
+        "phase": 3,
+        "title": "Co-Op Progress Sync Manager",
+        "desc": "Networking paint, repairs, and trash disposal so actions sync perfectly across players.",
+        "status": "pending"
+    },
+    {
+        "id": "3.16",
+        "phase": 3,
+        "title": "Sound Effects & Atmospheric Music",
+        "desc": "Adding scrubbing sounds, trash rustling, cash registry rings, and cozy clean up tunes.",
+        "status": "pending"
+    },
+    {
+        "id": "3.17",
+        "phase": 3,
+        "title": "VR Haptic Vibrations",
+        "desc": "Programming soft controller vibration rumbles on cleaning and heavy kicks on hammer strikes.",
+        "status": "pending"
+    },
+    {
+        "id": "3.18",
+        "phase": 3,
+        "title": "Contract Challenges Mode",
+        "desc": "Implementing optional timed challenges with bonus payouts and performance stars.",
+        "status": "pending"
+    },
+    {
+        "id": "4.1",
+        "phase": 4,
+        "title": "Quest Standalone Performance Profiles",
+        "desc": "Polishing frame rendering to ensure butter-smooth gameplay on Quest 2 and 3.",
+        "status": "pending"
+    },
+    {
+        "id": "4.2",
+        "phase": 4,
+        "title": "Collision & Physics Thread Optimization",
+        "desc": "Optimizing code execution to prevent lag when massive amounts of trash are shifted.",
+        "status": "pending"
+    },
+    {
+        "id": "4.3",
+        "phase": 4,
+        "title": "Quality Assurance & Bug Sweeping",
+        "desc": "Performing intensive playtesting to clean bugs and resolve locomotion edge-cases.",
+        "status": "pending"
+    },
+    {
+        "id": "4.4",
+        "phase": 4,
+        "title": "VR Comfort Configurations",
+        "desc": "Setting up user configuration settings for left-handed controls, vignettes, and smooth turns.",
+        "status": "pending"
+    },
+    {
+        "id": "4.5",
+        "phase": 4,
+        "title": "Final Build Deployment & Delivery",
+        "desc": "Packaging optimized Quest builds (.apk) and compiling complete delivery source codes.",
+        "status": "pending"
+    }
+]

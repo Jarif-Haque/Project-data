@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HOARDER HERO — Client Progress Dashboard</title>
+    <style>
+        :root {
+            --bg-primary: #0b132b;
+            --bg-secondary: #1c2541;
+            --bg-tertiary: #3a506b;
+            --accent-green: #5bc0be;
+            --accent-blue: #00b4d8;
+            --accent-purple: #7209b7;
+            --text-main: #f8f9fa;
+            --text-muted: #a5a5a5;
+            --status-completed: #2a9d8f;
+            --status-active: #e76f51;
+            --status-pending: #495057;
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, #111a36 100%);
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 2rem;
+            border-left: 6px solid var(--accent-green);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(91, 192, 190, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            z-index: 2;
+        }
+
+        .title-area h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .title-area h1 span {
+            color: var(--accent-green);
+        }
+
+        .title-area p {
+            color: var(--text-muted);
+            font-size: 1rem;
+            margin-top: 0.2rem;
+        }
+
+        .client-badge {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.8rem 1.5rem;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .client-badge .label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-green);
+            font-weight: bold;
+        }
+
+        .client-badge .val {
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        /* Grid Statistics Overview */
+        .grid-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background-color: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 250px;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(91, 192, 190, 0.15);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Circular Progress Styling */
+        .progress-circle-container {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .svg-circle {
+            position: relative;
+            width: 120px;
+            height: 120px;
+        }
+
+        .svg-circle svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .svg-circle circle {
+            fill: none;
+            stroke-width: 10;
+        }
+
+        .circle-bg {
+            stroke: rgba(255, 255, 255, 0.05);
+        }
+
+        .circle-progress {
+            stroke: var(--accent-green);
+            stroke-dasharray: 314;
+            stroke-dashoffset: 314;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s ease-in-out;
+        }
+
+        .circle-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .progress-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .progress-meta .pct-label {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .progress-meta .sub-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Active Task Styling */
+        .active-task-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            justify-content: space-between;
+        }
+
+        .active-badge {
+            background-color: rgba(231, 111, 81, 0.1);
+            border: 1px solid rgba(231, 111, 81, 0.3);
+            color: var(--status-active);
+            align-self: flex-start;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .active-badge .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--status-active);
+            border-radius: 50%;
+            animation: pulse-ring 1.5s infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% {
+                box-shadow: 0 0 0 0 rgba(231, 111, 81, 0.5);
+            }
+            70% {
+                box-shadow: 0 0 0 8px rgba(231, 111, 81, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(231, 111, 81, 0);
+            }
+        }
+
+        .active-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #ffffff;
+            margin-bottom: 0.5rem;
+            line-height: 1.3;
+        }
+
+        .active-desc {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        /* Timeline Progress Bar */
+        .timeline-section {
+            background-color: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 2rem;
+        }
+
+        .timeline-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .timeline-wrapper {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .timeline-bar {
+            position: absolute;
+            top: 24px;
+            left: 5%;
+            width: 90%;
+            height: 4px;
+            background-color: rgba(255, 255, 255, 0.05);
+            z-index: 1;
+        }
+
+        .timeline-bar-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background-color: var(--accent-green);
+            width: 0%;
+            transition: width 1s ease;
+        }
+
+        .timeline-node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            width: 20%;
+            min-width: 150px;
+            z-index: 2;
+            position: relative;
+        }
+
+        .timeline-node-dot {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--bg-secondary);
+            border: 4px solid var(--bg-tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            transition: var(--transition);
+        }
+
+        .timeline-node.completed .timeline-node-dot {
+            border-color: var(--status-completed);
+            background-color: var(--status-completed);
+            color: white;
+        }
+
+        .timeline-node.active .timeline-node-dot {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 15px rgba(0, 180, 216, 0.5);
+            color: var(--accent-blue);
+        }
+
+        .timeline-node-title {
+            font-size: 0.95rem;
+            font-weight: bold;
+            color: #ffffff;
+            margin-bottom: 0.2rem;
+        }
+
+        .timeline-node-duration {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .timeline-node-pct {
+            font-size: 0.85rem;
+            color: var(--accent-green);
+            font-weight: bold;
+            margin-top: 0.2rem;
+        }
+
+        /* Tabular Detail Checklist */
+        .checklist-section {
+            background-color: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 2rem;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.8rem;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 0.6rem 1.2rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.03);
+        }
+
+        .tab-btn.active {
+            color: var(--accent-green);
+            background-color: rgba(91, 192, 190, 0.08);
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem;
+            border-radius: 12px;
+            background-color: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            transition: var(--transition);
+        }
+
+        .task-item:hover {
+            background-color: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .task-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex: 1;
+        }
+
+        .task-indicator {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .task-indicator.completed {
+            background-color: rgba(42, 157, 143, 0.15);
+            color: var(--status-completed);
+            border: 1.5px solid var(--status-completed);
+        }
+
+        .task-indicator.active {
+            background-color: rgba(231, 111, 81, 0.15);
+            color: var(--status-active);
+            border: 1.5px solid var(--status-active);
+        }
+
+        .task-indicator.pending {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            border: 1.5px solid var(--text-muted);
+        }
+
+        .task-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .task-id-badge {
+            font-size: 0.75rem;
+            color: var(--accent-blue);
+            font-weight: bold;
+            margin-bottom: 0.1rem;
+        }
+
+        .task-label {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .task-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.15rem;
+        }
+
+        .task-tech {
+            font-size: 0.75rem;
+            color: #a197ff;
+            background-color: rgba(161, 151, 255, 0.06);
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            display: inline-block;
+            margin-top: 0.25rem;
+            font-family: Consolas, monospace;
+        }
+
+        .task-badge {
+            padding: 0.35rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .task-badge.completed {
+            background-color: rgba(42, 157, 143, 0.1);
+            border: 1px solid rgba(42, 157, 143, 0.2);
+            color: var(--status-completed);
+        }
+
+        .task-badge.active {
+            background-color: rgba(231, 111, 81, 0.1);
+            border: 1px solid rgba(231, 111, 81, 0.2);
+            color: var(--status-active);
+        }
+
+        .task-badge.pending {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+        }
+
+        /* Miro Integration Panel */
+        .miro-panel {
+            background: linear-gradient(135deg, #1d1a39 0%, var(--bg-secondary) 100%);
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: var(--card-shadow);
+            border: 1px dashed var(--accent-blue);
+        }
+
+        .miro-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1.5rem;
+        }
+
+        .miro-icon {
+            background-color: #ffd02b;
+            color: #050505;
+            font-weight: 900;
+            font-size: 1.4rem;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+        }
+
+        .miro-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .miro-instructions {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .miro-instructions strong {
+            color: #ffffff;
+        }
+
+        .step-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-top: 0.5rem;
+            padding-left: 1.2rem;
+        }
+
+        .step-list li {
+            position: relative;
+            list-style: none;
+        }
+
+        .step-list li::before {
+            content: "✦";
+            color: var(--accent-blue);
+            position: absolute;
+            left: -1.2rem;
+            font-weight: bold;
+        }
+
+        /* Developer instructions overlay */
+        .admin-note {
+            background-color: rgba(91, 192, 190, 0.05);
+            border: 1.5px solid var(--accent-green);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+
+        .admin-note h3 {
+            color: var(--accent-green);
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .admin-note p {
+            color: var(--text-main);
+        }
+
+        .admin-note code {
+            background-color: rgba(255, 255, 255, 0.08);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-family: Consolas, monospace;
+            color: #ff9100;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .timeline-wrapper {
+                flex-direction: column;
+                align-items: flex-start;
+                padding-left: 2rem;
+            }
+            .timeline-bar {
+                top: 0;
+                left: 24px;
+                width: 4px;
+                height: 100%;
+            }
+            .timeline-node {
+                flex-direction: row;
+                text-align: left;
+                width: 100%;
+                gap: 1.5rem;
+            }
+            .timeline-node-dot {
+                margin-bottom: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- ADMIN EDITING CONFIG PANEL -->
+    <div class="admin-note">
+        <h3>⚡ Developer Admin Control</h3>
+        <p>
+            To update the client's progress dashboard, simply open this HTML file in a text editor (like VS Code or Notepad), 
+            scroll down to the <code>&lt;script&gt;</code> tag at the bottom (around line 430), and set each task status to 
+            <code>"completed"</code>, <code>"active"</code>, or <code>"pending"</code>. 
+            The script will <strong>automatically recalculate the exact percentages</strong>, update the dynamic circular 
+            charts, fill out the timeline sliders, and animate the progress bars in real-time!
+        </p>
+    </div>
+
+    <!-- MAIN HEADER -->
+    <header>
+        <div class="header-content">
+            <div class="title-area">
+                <h1>HOARDER <span>HERO</span></h1>
+                <p>VR Home Restoration & Cleanup Simulation (Unity 6.4)</p>
+            </div>
+            <div class="client-badge">
+                <span class="label">Prepared For Client</span>
+                <span class="val">toiahgordon</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- STATISTICS OVERVIEW GRID -->
+    <div class="grid-stats">
+        
+        <!-- Progress Circular Card -->
+        <div class="card">
+            <div class="card-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                Overall Progress
+            </div>
+            <div class="progress-circle-container">
+                <div class="svg-circle">
+                    <svg>
+                        <circle class="circle-bg" cx="60" cy="60" r="50"></circle>
+                        <circle class="circle-progress" id="mainProgressCircle" cx="60" cy="60" r="50"></circle>
+                    </svg>
+                    <div class="circle-text" id="mainProgressText">0%</div>
+                </div>
+                <div class="progress-meta">
+                    <div class="pct-label" id="ratioText">0 of 0 Completed</div>
+                    <div class="sub-label">Verified by developer Jarif Haque</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Current Focus Card -->
+        <div class="card">
+            <div class="card-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24M14.83 9.17l4.24-4.24M14.83 14.83l4.24 4.24M9.17 14.83l-4.24 4.24"/></svg>
+                Current Active Focus
+            </div>
+            <div class="active-task-container">
+                <div>
+                    <div class="active-badge">
+                        <div class="pulse-dot"></div>
+                        NOW IMPLEMENTING
+                    </div>
+                    <div class="active-title" id="activeTaskTitle">No active task selected</div>
+                    <div class="active-desc" id="activeTaskDesc">Select or configure the current developer sprint in the Script tag below.</div>
+                </div>
+                <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: bold; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 0.6rem;">
+                    Working in: <span id="activeTaskPhase" style="color: var(--accent-blue);">Phase X</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- DEVELOPMENT TIMELINE SECTION -->
+    <div class="timeline-section">
+        <div class="timeline-title">
+            <span>Project Roadmap Milestone Tracking</span>
+            <span style="color: var(--accent-green); font-size: 1rem;" id="weeksElapsedText">Week 0 of 14</span>
+        </div>
+        
+        <div class="timeline-wrapper">
+            <div class="timeline-bar">
+                <div class="timeline-bar-fill" id="timelineBarFill"></div>
+            </div>
+            
+            <div class="timeline-node" id="node-1">
+                <div class="timeline-node-dot">P1</div>
+                <div class="timeline-node-title">Phase 1: Prototype</div>
+                <div class="timeline-node-duration">3 Weeks</div>
+                <div class="timeline-node-pct" id="node-1-pct">0%</div>
+            </div>
+
+            <div class="timeline-node" id="node-2">
+                <div class="timeline-node-dot">P2</div>
+                <div class="timeline-node-title">Phase 2: Core Systems</div>
+                <div class="timeline-node-duration">5 Weeks</div>
+                <div class="timeline-node-pct" id="node-2-pct">0%</div>
+            </div>
+
+            <div class="timeline-node" id="node-3">
+                <div class="timeline-node-dot">P3</div>
+                <div class="timeline-node-title">Phase 3: Co-Op / Polish</div>
+                <div class="timeline-node-duration">4 Weeks</div>
+                <div class="timeline-node-pct" id="node-3-pct">0%</div>
+            </div>
+
+            <div class="timeline-node" id="node-4">
+                <div class="timeline-node-dot">P4</div>
+                <div class="timeline-node-title">Phase 4: QA / Delivery</div>
+                <div class="timeline-node-duration">2 Weeks</div>
+                <div class="timeline-node-pct" id="node-4-pct">0%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DETAILED SPRINT TASKS ACCORDION -->
+    <div class="checklist-section">
+        <div class="timeline-title">Sprint Checklist Details</div>
+        
+        <div class="tab-buttons">
+            <button class="tab-btn active" onclick="switchPhase(1)">Phase 1 (W1-W3)</button>
+            <button class="tab-btn" onclick="switchPhase(2)">Phase 2 (W4-W8)</button>
+            <button class="tab-btn" onclick="switchPhase(3)">Phase 3 (W9-W12)</button>
+            <button class="tab-btn" onclick="switchPhase(4)">Phase 4 (W13-W14)</button>
+        </div>
+
+        <div class="task-list" id="taskListContainer">
+            <!-- Programmatic compilation will populate tasks here -->
+        </div>
+    </div>
+
+    <!-- MIRO BOARD LINK INTEGRATION -->
+    <div class="miro-panel">
+        <div class="miro-header">
+            <div class="miro-icon">M</div>
+            <div class="miro-title">Track & Visualise Live in Miro Whiteboards</div>
+        </div>
+        <div class="miro-instructions">
+            <p>
+                Want to expand this HTML dashboard into a fully collaborative space? Miro is a perfect interactive tool! 
+                Here is exactly how you can create your <strong>Client Live Board</strong> in Miro:
+            </p>
+            <ul class="step-list">
+                <li>
+                    <strong>Step 1: Create a Miro Board</strong> 
+                    Sign in to <a href="https://miro.com" target="_blank" style="color: var(--accent-blue); text-decoration: underline;">Miro.com</a>, create a free project board, and rename it to <code>"HOARDER HERO - Developer Live Tracking"</code>.
+                </li>
+                <li>
+                    <strong>Step 2: Generate a Kanban Sprint Board</strong> 
+                    Insert a <strong>Kanban Grid / Frame</strong> template. Define 4 columns: 
+                    <code>Backlog</code>, <code>Planned Sprints</code>, <code>In Progress (Current)</code>, and <code>Client Verified / Completed</code>.
+                </li>
+                <li>
+                    <strong>Step 3: Card Setup</strong> 
+                    Insert cards corresponding to the tasks defined in this dashboard. Apply <strong>Color Tags</strong>: 
+                    <span style="color: #62cfcb; font-weight: bold;">[Teal] VR Engine</span>, 
+                    <span style="color: #4ea8de; font-weight: bold;">[Blue] Core Mechanics</span>, 
+                    <span style="color: #b5179e; font-weight: bold;">[Purple] Multi-Op Sync</span>, 
+                    <span style="color: #ffb703; font-weight: bold;">[Yellow] Optimization</span>.
+                </li>
+                <li>
+                    <strong>Step 4: Update the Miro Progress Bar Widget</strong> 
+                    Use the <strong>Miro Custom Progress Tracker widget</strong> or draw a simple geometric linear block with text inside. Simply change its width and percentages whenever cards cross from "In Progress" to "Completed".
+                </li>
+                <li>
+                    <strong>Step 5: Share Live Link with toiahgordon</strong> 
+                    Click <strong>Share</strong> in the top right corner. Configure authorization to <code>"Anyone with link can View"</code> (no password login needed for client). Copy the link and send it directly!
+                </li>
+            </ul>
+        </div>
+    </div>
+
+</div>
+
+<!-- DATA COMPILING JAVASCRIPT BLOCK -->
+<script>
+    // =========================================================================
+    // ⚡ DEVELOPER CONFIGURATION: UPDATE TASK STATUSES HERE
+    // =========================================================================
+    // Simply change "status" to:
+    // - "completed" : Task is fully finished and calculated towards the total %.
+    // - "active"    : Task is currently being actively coded (blinks in Current Focus card).
+    // - "pending"   : Task is scheduled for later implementation.
+    // =========================================================================
+    const tasksData = [
+        // --- PHASE 1 (Weeks 1 to 3) ---
+        {
+            id: "1.1",
+            phase: 1,
+            title: "XR Origin & Input Configuration",
+            desc: "Setup track rigs, cameras, and input action maps for Quest controllers.",
+            tech: "com.unity.xr.interaction.toolkit",
+            status: "completed" // Change this
+        },
+        {
+            id: "1.2",
+            phase: 1,
+            title: "Comfort Locomotion Systems",
+            desc: "Teleport triggers, snap turn providers, and locomotion vignette filters.",
+            tech: "LocomotionVignetteController.cs",
+            status: "completed"
+        },
+        {
+            id: "1.3",
+            phase: 1,
+            title: "Physical Grab Mechanics & Proximity Haptics",
+            desc: "Weighted dynamic controllers, dual grab interactables, and hand feedback.",
+            tech: "BaseInteractableItem.cs",
+            status: "completed"
+        },
+        {
+            id: "1.4",
+            phase: 1,
+            title: "Trash Disposal Trigger Zone",
+            desc: "Trigger loops that identify trash tags, run collision audio, and delete assets.",
+            tech: "TrashDisposalZone.cs",
+            status: "completed"
+        },
+        {
+            id: "1.5",
+            phase: 1,
+            title: "Utility Inventory Belt Sockets",
+            desc: "Waist-snapped physical belt socket rigs for cleaning sponge, hammer, and computer tablet.",
+            tech: "InventorySocketSync.cs",
+            status: "completed"
+        },
+        {
+            id: "1.6",
+            phase: 1,
+            title: "Bedroom Graybox Blockout & Visual Light Baking",
+            desc: "Blockout level, progressive GPU light baking, and performance monitoring.",
+            tech: "Level0_Prototype_Bedroom",
+            status: "completed"
+        },
+
+        // --- PHASE 2 (Weeks 4 to 8) ---
+        {
+            id: "2.1",
+            phase: 2,
+            title: "Clutter Sorting Logic & Shelf Ghost Guides",
+            desc: "Classify items (Trash, Valuables, Organize, Repair). Set shelf destination guides.",
+            tech: "ItemProperties.cs / OrganizeTargetZone.cs",
+            status: "completed"
+        },
+        {
+            id: "2.2",
+            phase: 2,
+            title: "Custom URP Wall-Scrubbing System",
+            desc: "Zero-allocation shader using dynamic vertex painting. Wipe dirt on physical sponges.",
+            tech: "URP_DirtVertexScrub Shader / ScrubInteractable.cs",
+            status: "completed"
+        },
+        {
+            id: "2.3",
+            phase: 2,
+            title: "Physics Hammer Repair System",
+            desc: "Strike dynamic furniture mesh with hammer tool. Replaces meshes after 3 hits.",
+            tech: "RepairableObject.cs",
+            status: "completed"
+        },
+        {
+            id: "2.4",
+            phase: 2,
+            title: "Wall Painting Mechanics",
+            desc: "Divide walls into panels. Paint rollers lerp paint textures upon continuous touch.",
+            tech: "WallPaintSegment.cs",
+            status: "completed"
+        },
+        {
+            id: "2.5",
+            phase: 2,
+            title: "World Placement Raycast Tablet",
+            desc: "Interactive tablet interface projecting snapping holograms to buy new furniture.",
+            tech: "DecoratorTabletController.cs",
+            status: "active" // ACTIVE FOCUS
+        },
+        {
+            id: "2.6",
+            phase: 2,
+            title: "Level 1 Suburban Layout Assembly",
+            desc: "Kitchen, living, bed, bath. Scattered 100+ items. Shadow bake light probes.",
+            tech: "Level1_SuburbanHouse",
+            status: "pending"
+        },
+        {
+            id: "2.7",
+            phase: 2,
+            title: "Data Tracker & JSON Progress Saver",
+            desc: "Event managers accumulating achievements. Saves to secure binary/JSON profiles.",
+            tech: "ProgressionManager.cs / SaveSystem.cs",
+            status: "pending"
+        },
+        {
+            id: "2.8",
+            phase: 2,
+            title: "Player Office Hub & Laptop Shop Interface",
+            desc: "Small cozy base scene with upgrade laptop (buy faster sponge, larger bags).",
+            tech: "Level_PlayerHubOffice",
+            status: "pending"
+        },
+
+        // --- PHASE 3 (Weeks 9 to 12) ---
+        {
+            id: "3.1",
+            phase: 3,
+            title: "Level 2 Setup (2-Story House)",
+            desc: "Stairways navmeshes, large clutter requiring two-handed socket lifting.",
+            tech: "Level2_TwoStoryHouse",
+            status: "pending"
+        },
+        {
+            id: "3.2",
+            phase: 3,
+            title: "Level 3 Setup (Severe Hoarder Estate)",
+            desc: "Hazard zones triggering toxic glass fogging unless players equip mask items.",
+            tech: "PostProcess: GasMaskLensOverlay",
+            status: "pending"
+        },
+        {
+            id: "3.3",
+            phase: 3,
+            title: "Multiplayer Co-Op Lobbies",
+            desc: "Photon Fusion shared lobbies. Sync player head/hand tracker avatars.",
+            tech: "Photon Fusion SDK / NetworkPlayerAvatar",
+            status: "pending"
+        },
+        {
+            id: "3.4",
+            phase: 3,
+            title: "State-Authority Network Trash Sync",
+            desc: "Network-efficient trash disposal: delete items locally, sync deletion via single RPC.",
+            tech: "RPC_DisposeTrash() / NetworkTrashSync.cs",
+            status: "pending"
+        },
+        {
+            id: "3.5",
+            phase: 3,
+            title: "Pitch-Modulating Cleanup 3D Audio",
+            desc: "Scrubbing, vacuuming pitch adjustments dynamically scaled via motion tracking.",
+            tech: "SpeedModulatedAudio.cs",
+            status: "pending"
+        },
+        {
+            id: "3.6",
+            phase: 3,
+            title: "Controller Vibration Matrices",
+            desc: "Vibe patterns for scrubbing, heavy hammering, and constant washer lines.",
+            tech: "VRHapticManager.cs",
+            status: "pending"
+        },
+        {
+            id: "3.7",
+            phase: 3,
+            title: "Timed Challenges & Relax Playlists",
+            desc: "Wrist timer modules, rating multipliers, and timed alerts. Relax option.",
+            tech: "ChallengeModeTimer.cs",
+            status: "pending"
+        },
+
+        // --- PHASE 4 (Weeks 13 to 14) ---
+        {
+            id: "4.1",
+            phase: 4,
+            title: "Vulkan GPU Frame Profiling",
+            desc: "Debug builds. Quest 2 profiling (72fps target), Quest 3 profiling (90fps target).",
+            tech: "Oculus OVR Metrics Tool",
+            status: "pending"
+        },
+        {
+            id: "4.2",
+            phase: 4,
+            title: "Physics Thread optimization",
+            desc: "Deactivate trash x trash layers in collision matrices to lower CPU thread spikes.",
+            tech: "Unity Physics Matrix Optimization",
+            status: "pending"
+        },
+        {
+            id: "4.3",
+            phase: 4,
+            title: "GPU Resident Drawer & Atlas Packs",
+            desc: "Enable GPU Resident Drawer to batch debris on GPU. Atlas room textures.",
+            tech: "GPU Resident Drawer / DrawCalls < 150",
+            status: "pending"
+        },
+        {
+            id: "4.4",
+            phase: 4,
+            title: "Locomotion Comfort Options Screen",
+            desc: "Selector panels: snap/smooth angle turners, comfort vignettes, left-hand configurations.",
+            tech: "ComfortConfigurationScreen",
+            status: "pending"
+        },
+        {
+            id: "4.5",
+            phase: 4,
+            title: "Meta App Lab Gradle Compilation",
+            desc: "Standalone .apk package output. Compiling handovers, folders mapping documentation.",
+            tech: "Android Gradle compilation",
+            status: "pending"
+        }
+    ];
+
+    // Core Dashboard Rendering Engine
+    let currentActivePhase = 1;
+
+    function initDashboard() {
+        const totalTasks = tasksData.length;
+        const completedTasks = tasksData.filter(t => t.status === "completed").length;
+        const mainPct = Math.round((completedTasks / totalTasks) * 100);
+
+        // Update overall circular statistics
+        document.getElementById("mainProgressText").innerText = `${mainPct}%`;
+        document.getElementById("ratioText").innerText = `${completedTasks} of ${totalTasks} Tasks Completed`;
+        
+        // Calculate SVG circle dashoffset
+        const circle = document.getElementById("mainProgressCircle");
+        const radius = circle.r.baseVal.value;
+        const circumference = 2 * Math.PI * radius;
+        const offset = circumference - (mainPct / 100) * circumference;
+        circle.style.strokeDashoffset = offset;
+
+        // Find and populate active focus task
+        const activeTask = tasksData.find(t => t.status === "active") || {
+            title: "All current tasks verified!",
+            desc: "Phase completed. Scheduled updates pending client review.",
+            phase: "Complete"
+        };
+        document.getElementById("activeTaskTitle").innerText = activeTask.title;
+        document.getElementById("activeTaskDesc").innerText = activeTask.desc;
+        document.getElementById("activeTaskPhase").innerText = activeTask.phase === "Complete" ? "Finished" : `Phase ${activeTask.phase}`;
+
+        // Calculate phase-specific progress values
+        const phasesCount = { 1: 0, 2: 0, 3: 0, 4: 0 };
+        const phasesCompleted = { 1: 0, 2: 0, 3: 0, 4: 0 };
+
+        tasksData.forEach(task => {
+            phasesCount[task.phase]++;
+            if (task.status === "completed") {
+                phasesCompleted[task.phase]++;
+            }
+        });
+
+        // Set up active phase based on current active task
+        if (activeTask.phase !== "Complete") {
+            currentActivePhase = activeTask.phase;
+        }
+
+        const p1Pct = Math.round((phasesCompleted[1] / phasesCount[1]) * 100);
+        const p2Pct = Math.round((phasesCompleted[2] / phasesCount[2]) * 100);
+        const p3Pct = Math.round((phasesCompleted[3] / phasesCount[3]) * 100);
+        const p4Pct = Math.round((phasesCompleted[4] / phasesCount[4]) * 100);
+
+        document.getElementById("node-1-pct").innerText = `${p1Pct}%`;
+        document.getElementById("node-2-pct").innerText = `${p2Pct}%`;
+        document.getElementById("node-3-pct").innerText = `${p3Pct}%`;
+        document.getElementById("node-4-pct").innerText = `${p4Pct}%`;
+
+        // Update timeline bar progress fill
+        const barFill = document.getElementById("timelineBarFill");
+        // Distribute timeline increments based on overall phases complete
+        let barPercentage = 0;
+        if (p1Pct === 100) barPercentage += 25; else barPercentage += (p1Pct / 100) * 25;
+        if (p1Pct === 100) { if (p2Pct === 100) barPercentage += 25; else barPercentage += (p2Pct / 100) * 25; }
+        if (p2Pct === 100) { if (p3Pct === 100) barPercentage += 25; else barPercentage += (p3Pct / 100) * 25; }
+        if (p3Pct === 100) { if (p4Pct === 100) barPercentage += 25; else barPercentage += (p4Pct / 100) * 25; }
+        barFill.style.width = `${Math.min(95, Math.max(5, barPercentage))}%`;
+
+        // Apply completed and active colors to timeline nodes
+        updateNodeStyles(1, p1Pct);
+        updateNodeStyles(2, p2Pct);
+        updateNodeStyles(3, p3Pct);
+        updateNodeStyles(4, p4Pct);
+
+        // Compute Weeks Elapsed Label
+        // Total weeks: Phase 1 (3), Phase 2 (5), Phase 3 (4), Phase 4 (2)
+        let weeksElapsed = 0;
+        weeksElapsed += (p1Pct / 100) * 3;
+        weeksElapsed += (p2Pct / 100) * 5;
+        weeksElapsed += (p3Pct / 100) * 4;
+        weeksElapsed += (p4Pct / 100) * 2;
+        document.getElementById("weeksElapsedText").innerText = `Week ${weeksElapsed.toFixed(1)} of 14 Completed`;
+
+        renderTasks(currentActivePhase);
+        setActiveTabBtn(currentActivePhase);
+    }
+
+    function updateNodeStyles(phaseNum, pct) {
+        const node = document.getElementById(`node-${phaseNum}`);
+        node.classList.remove("completed", "active");
+        if (pct === 100) {
+            node.classList.add("completed");
+        } else if (currentActivePhase === phaseNum) {
+            node.classList.add("active");
+        }
+    }
+
+    function renderTasks(phaseNum) {
+        const container = document.getElementById("taskListContainer");
+        container.innerHTML = "";
+        
+        const phaseTasks = tasksData.filter(t => t.phase === phaseNum);
+
+        phaseTasks.forEach(task => {
+            const item = document.createElement("div");
+            item.className = "task-item";
+
+            let iconClass = "pending";
+            let iconText = "☐";
+            let badgeClass = "pending";
+            let badgeText = "SCHEDULED";
+
+            if (task.status === "completed") {
+                iconClass = "completed";
+                iconText = "✔";
+                badgeClass = "completed";
+                badgeText = "COMPLETED";
+            } else if (task.status === "active") {
+                iconClass = "active";
+                iconText = "✦";
+                badgeClass = "active";
+                badgeText = "DEVELOPING";
+            }
+
+            item.innerHTML = `
+                <div class="task-left">
+                    <div class="task-indicator ${iconClass}">${iconText}</div>
+                    <div class="task-text">
+                        <span class="task-id-badge">Task ${task.id}</span>
+                        <span class="task-label">${task.title}</span>
+                        <span class="task-desc">${task.desc}</span>
+                        <div><span class="task-tech">${task.tech}</span></div>
+                    </div>
+                </div>
+                <div class="task-badge ${badgeClass}">${badgeText}</div>
+            `;
+            container.appendChild(item);
+        });
+    }
+
+    function switchPhase(phaseNum) {
+        currentActivePhase = phaseNum;
+        renderTasks(phaseNum);
+        setActiveTabBtn(phaseNum);
+    }
+
+    function setActiveTabBtn(phaseNum) {
+        const buttons = document.querySelectorAll(".tab-btn");
+        buttons.forEach((btn, index) => {
+            if (index === phaseNum - 1) {
+                btn.classList.add("active");
+            } else {
+                btn.classList.remove("active");
+            }
+        });
+    }
+
+    // Run core engine
+    window.onload = initDashboard;
+</script>
+
+</body>
+</html>
